@@ -1,46 +1,46 @@
-# PDF 获取工作流
+# PDF acquisition workflow
 
-本工作流覆盖已知标识符、单篇题名和文献列表 PDF 获取。由检索形成的候选集合只有在用户选定有限集合后才进入本工作流。
+This workflow covers known identifiers, a single title, and citation lists. Search results enter only after the user selects a finite set.
 
-## 已知标识符
+## Known identifiers
 
-### 1. 形成请求集合
+### 1. Form the request set
 
-**Capability Requirement：** 识别 DOI、DOI URL、arXiv ID 和 PMID；安全修复复制粘贴造成的外层空白、URL 包装、全角标点和 Unicode 连字符，同时保留原始输入与规范化值的对应关系。
+**Capability Requirement:** Recognize DOI, DOI URL, arXiv ID, and PMID values. Safely normalize outer whitespace, URL wrappers, full-width punctuation, and Unicode hyphens while retaining the mapping from original input to normalized value.
 
-**后置条件：** 每个输入都被标记为已验证、无效或未解析。混合有效性集合中的有效项继续执行；不因单项问题阻塞整批。用户已明确给出的有限集合不再要求确认下载哪些条目。
+**Postcondition:** Classify every input as verified, invalid, or unresolved. Continue valid items in a mixed set; one bad item never blocks the rest. A finite identifier set explicitly supplied by the user needs no second item confirmation.
 
-只修复不改变标识符含义的格式问题。需要猜测正文字符时，将条目标为未解析并说明所缺证据。
+Apply only format repairs that preserve meaning. If repair would require guessing identifier characters, mark the item unresolved and state the missing evidence.
 
-## 单篇题名与文献列表
+## Single title and citation lists
 
-输入可以是单篇题名，也可以是文件或直接粘贴的题名、APA 引用、BibTeX、DOI 及其混合条目。单篇题名按一个条目完成精确发现与身份校验；若输入实际只是一个或有限多个标识符，转到“已知标识符”分支，不增加队列确认。
+Input may be one title or a file/pasted mixture of titles, APA citations, BibTeX, and DOI values. Resolve a single title as one exact bibliographic record. If the input is only a finite identifier set, use the known-identifier branch without queue confirmation.
 
-### 1. 解析条目
+### 1. Parse entries
 
-**Capability Requirement：** 根据 Runtime Tool Schema 选择可用能力，把列表拆成可追踪的独立条目，并保留原始条目与解析结果的对应关系。
+**Capability Requirement:** Bind available Runtime Tool Schema capabilities to split the input into traceable entries while retaining each original-to-parsed mapping.
 
-**后置条件：** 每个原始条目恰好对应一个待校验记录或明确的无效结论；解析器的整体成功不能替代逐项结果。
+**Postcondition:** Every original entry maps to exactly one record for verification or an explicit invalid result; parser-level success never replaces per-item evidence.
 
-### 2. 补全并校验身份
+### 2. Complete and verify identities
 
-**Capability Requirement：** 为缺少权威标识符的记录检索书目信息，并通过 DOI、PMID、arXiv ID，或题名、作者、年份与学术记录的组合证据确认论文身份。
+**Capability Requirement:** Discover missing bibliographic facts and verify identity by DOI, PMID, arXiv ID, or a corroborated combination of title, authors, year, and scholarly records.
 
-将条目区分为：
+Classify entries as:
 
-- 已验证：有充分身份依据，可以进入下载队列；
-- 无效：输入不构成可处理的文献记录；
-- 未解析：可能是文献，但现有证据无法唯一确认身份。
+- verified: identity evidence is sufficient for the download queue;
+- invalid: the input is not a usable literature record;
+- unresolved: it may be a paper, but current evidence cannot identify it uniquely.
 
-**后置条件：** 实际下载队列只含已验证条目；无效和未解析条目保留在最终交付中。单项失败不阻止其他已验证条目继续。
+**Postcondition:** The actual queue contains only verified items. Preserve invalid and unresolved entries for final delivery. One failure never blocks other verified items.
 
-## 共享下载契约
+## Shared download contract
 
-### 1. 确立本地存储
+### 1. Establish local storage
 
-**Capability Requirement：** 从本机 scansci 配置读取 Paper Library 与 Scan Cache 的真实路径，并读取独立的显式确认标记。portable Skill 不保存、推断或示例化用户绝对路径。
+**Capability Requirement:** Read the actual Paper Library and Scan Cache paths from local scansci configuration and read the separate explicit-confirmation marker. The portable Skill never stores, infers, or illustrates a user's absolute paths.
 
-确认标记只记录：
+The marker contains only:
 
 ```json
 {
@@ -50,48 +50,48 @@
 }
 ```
 
-真实路径仍只存在于本机 MCP 配置中；标记不得复制路径。两个位置由用户分别选择，也可以是同一路径。
+Actual paths remain only in local MCP configuration; the marker never duplicates them. The user chooses the locations independently and may choose the same path for both.
 
-按每个位置独立判断：
+Evaluate each location independently:
 
-- 对应标记为 `true`：复用该位置的现有配置。
-- 对应标记为 `false` 或缺失，且当前值是内建默认路径：首次下载前请用户选择该位置。
-- 对应标记为 `false` 或缺失，且当前值是非默认路径：展示该位置，请用户确认或替换。
+- If its marker is `true`, reuse the configured location.
+- If its marker is `false` or absent and the path is a built-in default, ask the user to choose that location before the first download.
+- If its marker is `false` or absent and the path is non-default, show it once for confirmation or replacement.
 
-把所有尚未明确的位置合并到一次询问中。因此 `{false,false}`、一个默认路径与一个非默认路径的混合状态，以及只有一个位置已确认的状态都有明确动作；已经为 `true` 的位置不重复询问。
+Combine all unresolved locations into one prompt. This covers `{false,false}`, mixed default/non-default paths, and a single previously confirmed location without re-asking confirmed values.
 
-用户选择或确认路径即授权完成对应的本机配置更新与确认标记写入，不再为写入动作追加一次确认。若 Runtime Tool Schema 无法读取或更新所需状态，明确报告 Capability Gap，并在产生文件副作用前停下。
+A user choice or confirmation authorizes the corresponding local configuration and marker update without another confirmation. If the Runtime Tool Schema cannot inspect or update the required state, report the Capability Gap and stop before file side effects.
 
-**后置条件：** 两个真实路径都由本机配置提供，且各自的显式确认状态可验证；否则不进入下载。
+**Postcondition:** Local configuration supplies both real paths and each explicit state is verifiable; otherwise downloading does not begin.
 
-### 2. 确认副作用边界
+### 2. Confirm the side-effect boundary
 
-**Capability Requirement：** 判断用户原始请求是否已经授权真实下载集合；若集合由题名解析、列表解析或检索选择形成，展示最终已验证条目、数量和 Paper Library，并取得一次针对该集合的确认。
+**Capability Requirement:** Determine whether the original request already authorizes the actual download set. For a queue created by title resolution, list parsing, or search selection, show the final verified items, count, and Paper Library, then obtain one confirmation for that set.
 
-**已知标识符：** 用户给出的有限集合本身就是下载授权，不重复确认条目集合。完成本地存储确认后直接获取。
+**Known identifiers:** The finite set supplied by the user is already authorized. Continue after storage is established.
 
-**单篇题名与文献列表：** 解析和身份校验完成后只确认一次。确认针对真实队列产生的文件副作用，不重复确认已经明确的本地路径；用户修改队列后，以修改后的集合为授权范围。
+**Single title and citation lists:** Confirm once after parsing and identity verification. The confirmation covers the real queue, not an already explicit storage path. If the user edits the queue, the edited set becomes the authorized boundary.
 
-**后置条件：** 已知标识符集合有用户原始授权，或列表队列有一次明确确认；未获授权的新增条目不得进入下载。
+**Postcondition:** The known-identifier set has original authorization, or the generated queue has one explicit confirmation. No new item enters without authorization.
 
-### 3. 获取 PDF
+### 3. Acquire PDFs
 
-**Capability Requirement：** 根据当次 Runtime Tool Schema 为每个已验证标识符选择可用的 PDF 获取能力。用户明确指定来源时遵从该来源；否则优先正式出版社、IEEE/ACM 等正式学术来源、OA 来源和可用的机构访问，再使用 Runtime Tool Schema 暴露的其他能力。这是来源类别的优先关系，不是静态工具或固定来源清单。
+**Capability Requirement:** Bind current Runtime Tool Schema capabilities to each verified identifier. Honor an explicitly requested source. Otherwise prioritize formal publishers, formal scholarly sources such as IEEE/ACM, OA sources, and institutional access before other currently exposed capabilities. This is a category priority, not a static source or tool list.
 
-逐项保留身份与结果对应关系。单项失败不取消其他有效项，也不重试无效或未解析项。
+Preserve per-item identity and outcome. One failure never cancels other valid items, and invalid or unresolved items are not retried.
 
-若 Route Evidence 表明付费墙、机构认证、网络、代理、环境或运行时问题阻止获取，且恢复会改变下一步行动，才读取 [`recovery.md`](recovery.md)。把当前条目、已尝试的来源类别、失败证据和本步骤后置条件作为恢复上下文；恢复完成后重试本步骤，而不是把登录或诊断当作下载成功。
+If Route Evidence shows that a paywall, institutional authentication, network, proxy, environment, or runtime problem blocks acquisition and recovery would change the next action, read [`recovery.md`](recovery.md). Preserve the item, attempted source categories, failure evidence, and this step's postcondition. Retry this step after recovery; login or diagnostics are not download success.
 
-**后置条件：** 每个已验证条目都有成功或失败的 Route Evidence；成功项具有可用的最终 PDF 路径，并位于已确认的 Paper Library。能力或访问条件不足时，记录具体 Capability Gap，而不是推断成功。
+**Postcondition:** Every verified item has success or failure Route Evidence. A successful item has a usable final PDF path inside the confirmed Paper Library. Record any unmet capability or access condition as a Capability Gap.
 
-### 4. 交付结果
+### 4. Deliver outcomes
 
-**Capability Requirement：** 解释每个输入条目的 Route Evidence，形成用户可判断的逐项结果，并把文件存在性与最终位置作为成功证据。
+**Capability Requirement:** Interpret each input's Route Evidence into an actionable per-item result, using file availability and final location as success evidence.
 
-按条目报告：
+Report:
 
-- 成功：规范化标识符与最终 PDF 路径；
-- 失败：标识符、失败结论及用户可采取的必要下一步；
-- 无效或未解析：原始输入、当前判断与缺失证据。
+- success: normalized identifier and final PDF path;
+- failure: identifier, conclusion, and only the necessary user action;
+- invalid or unresolved: original input, current classification, and missing evidence.
 
-只有所有输入条目都得到上述可判定结果，且成功项的最终路径可用时，User Route 才达到可交付状态。混合结果应明确为部分完成；列表输入还需保留无效和未解析条目的逐项状态。
+**Postcondition:** Every input has a determinate result and every success path is usable. Label mixed outcomes as partial completion and retain invalid/unresolved list entries.

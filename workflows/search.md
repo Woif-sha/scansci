@@ -1,82 +1,82 @@
-# 文献检索工作流
+# Literature search workflow
 
-主题检索和作者检索共享本工作流。Search Depth 是最低过程契约，不承诺固定结果数或发现全部相关研究；结果在对话中以适配用户目标的 Search Summary 交付，不创建固定字段、分页、排序或持久化回执。
+Topic and author searches share this workflow. Search Depth is a minimum process contract, not a fixed result count or completeness guarantee. Deliver an adaptive conversational Search Summary; do not create a fixed schema, pagination contract, sort order, or persisted receipt.
 
-## 1. 确定范围与 Search Depth
+## 1. Set scope and Search Depth
 
-**Capability Requirement：** 从用户请求提取主题或作者、研究边界、时间范围、结果用途与速度/完整性偏好，并判断缺失信息是否会实质改变查询边界。
+**Capability Requirement:** Extract the topic or author, research boundaries, date range, intended use, and speed/coverage preference. Decide whether missing information would materially change the query boundary.
 
-- 范围明确：用一句简短表述展示理解后直接搜索，不增加批准轮次。
-- 只有某个缺失边界会改变查询：只询问该必要限定。
-- 用户未指定时间范围：优先最近三年的工作，同时保留任务所需的奠基性或高相关早期研究。
+- For clear scope, briefly state the interpreted scope and search immediately.
+- Ask only for a missing boundary that would materially change the query.
+- When no date range is given, prioritize the latest three years while retaining foundational or highly relevant older work when the task needs it.
 
-选择逐级增强的最低过程契约：
+Choose a cumulative minimum process:
 
-- **Quick Search**：用于用户明确要求快速了解或小型代表集合。使用足以覆盖目标的最短检索过程，但交付候选仍须完成身份校验和 OA 状态判断。
-- **Standard Search**：默认。明确检索计划、检查查询有效性、覆盖任务所需来源、校验候选身份和 OA 状态，并给出停止理由。
-- **Systematic Search**：只在用户明确要求时使用。执行可复现、适合该学科的检索协议，记录实际查询边界与必需来源覆盖，并声明未覆盖部分；它为后续评审准备证据，但不是系统综述本身。
+- **Quick Search:** Use for explicit rapid orientation or a small representative set. Take the shortest path that still verifies delivered identities and OA status.
+- **Standard Search:** Default. Define a plan, check the query, cover task-required sources, verify identities and OA status, and explain the stopping point.
+- **Systematic Search:** Use only when explicitly requested. Run a reproducible, domain-appropriate retrieval protocol, record the actual query boundary and required-source coverage, and state gaps. It prepares evidence; it is not a systematic review.
 
-**后置条件：** 搜索边界足以形成查询，且 Search Depth 已明确；否则只停在会实质改变查询的必要用户选择处。
+**Postcondition:** The query boundary is executable and Search Depth is explicit, or the workflow is paused at the one user choice that materially changes scope.
 
-## 2. 规划来源与质量门
+## 2. Plan sources and quality gates
 
-**Capability Requirement：** 依据主题、学科与当前 Runtime Tool Schema 选择必需来源、可选来源和质量门。按任务考虑 IEEE、ACM、其他正式学术数据库、出版社记录及 OA 来源，不把这些类别转成固定数量或静态工具清单。
+**Capability Requirement:** Select required sources, optional sources, and quality gates from the task, field, and current Runtime Tool Schema. Consider IEEE, ACM, other formal scholarly databases, publisher records, and OA sources as task-dependent categories, never as a fixed count or static tool list.
 
-质量门至少约束：查询能否返回主题相关记录、交付候选能否完成身份校验、Search Depth 要求的候选能否完成 OA 状态判断，以及必需来源是否实际覆盖。Systematic Search 还要求协议和来源选择可在当前对话中复述。
+Quality gates cover query relevance, identity verification for delivered candidates, OA status required by the selected Search Depth, and actual coverage of required sources. Systematic Search also requires a protocol and source rationale that can be restated in the conversation.
 
-**后置条件：** 每个必需来源和质量门都有选择理由及可观察的完成证据；当前 Runtime Tool Schema 无法满足者预先记为潜在 Capability Gap，而不是静默替换。
+**Postcondition:** Every required source and quality gate has a rationale and observable completion evidence. Record any requirement unsupported by the Runtime Tool Schema as a potential Capability Gap rather than silently substituting it.
 
-## 3. 判断检索规模
+## 3. Classify search scale
 
-**Capability Requirement：** 运行足以判断查询行为的初始检索，并按下一步行动分类：
+**Capability Requirement:** Run enough initial retrieval to classify the query by its next action:
 
-- `narrow`：结果稀少或边界很窄，直接核验候选并在需要时做有限扩展；
-- `workable`：规模适合当前计划，继续执行；
-- `broad`：范围仍正确但单一查询噪声过大，在原范围内拆成查询族，合并并去重结果；
-- `revise_query`：当前范围或表达无法回答用户目标，暂停并请求一个实质性修正。
+- `narrow`: verify the small result set and expand only when needed;
+- `workable`: continue with the plan;
+- `broad`: preserve scope, split into query families, then merge and deduplicate;
+- `revise_query`: pause for one material scope correction.
 
-只有 `revise_query` 需要用户改变范围；`broad` 由 Agent 自行拆分，不把查询设计工作推给用户。
+Only `revise_query` changes the user's scope. Handle `broad` internally instead of delegating query design to the user.
 
-**后置条件：** 查询已进入可执行的 `narrow`、`workable` 或 `broad` 路径，或者已明确指出必须修正的单一边界。
+**Postcondition:** The query follows an executable `narrow`, `workable`, or `broad` path, or the single required scope correction is explicit.
 
-## 4. 处理作者身份
+## 4. Resolve author identity
 
-仅在作者检索时执行。
+Run only for author searches.
 
-**Capability Requirement：** 用单位、研究方向、姓名变体、合作者和作品记录等证据判断作者实体。明显唯一的匹配直接继续；存在多个合理候选时，展示最少但足以辨识的证据，请用户选择，不把高排名自动当作同一人。
+**Capability Requirement:** Distinguish author entities with affiliation, field, name variants, collaborators, and publication evidence. Continue on an unambiguous match. When several candidates remain plausible, show only the evidence needed for the user to choose; rank alone is not identity.
 
-**后置条件：** 搜索绑定到一个有充分证据的作者实体；无法唯一确认时，在用户选择前不归属论文。
+**Postcondition:** The search is bound to one sufficiently supported author entity, or attribution pauses until the user resolves the ambiguity.
 
-## 5. 搜索、校验与 OA 判断
+## 5. Search, verify, and locate OA status
 
-**Capability Requirement：** 按计划执行检索、合并与去重，并为所有拟交付候选分别判断书目身份和 OA 状态。
+**Capability Requirement:** Execute the plan, merge and deduplicate records, then determine bibliographic identity and OA status separately for every candidate to be delivered.
 
-身份校验优先使用 DOI、PMID 或 arXiv ID。缺少权威标识符时，题名、作者、年份及相互独立的学术记录可共同建立身份；证据不足的记录单列为未解析，不混入已验证候选。
+Prefer DOI, PMID, or arXiv ID for identity. Without an authoritative identifier, combine title, authors, year, and independent scholarly records. Keep unresolved records separate from verified candidates and state the missing evidence.
 
-OA 状态是独立判断：`open`、`closed` 或 `unknown` 都不改变已经成立的书目身份。closed 或 unknown 只表示访问限制，不构成检索失败。
+OA status is independent: `open`, `closed`, and `unknown` do not change a verified identity. Closed or unknown access is not a search failure.
 
-**后置条件：** 每个交付候选都有已验证身份和与之分离的 OA 状态；未解析身份单列并说明缺失证据。
+**Postcondition:** Every delivered candidate has a verified identity and separate OA status; unresolved identities are listed separately.
 
-若必需来源因认证、网络、代理、环境或运行时问题不可用，且恢复会改变后续搜索，才读取 [`recovery.md`](recovery.md)。保留当前查询、Search Depth、未完成的必需来源和质量门作为恢复上下文；恢复后重试受阻的检索步骤。
+When authentication, network, proxy, environment, or runtime failure blocks a required source and recovery would change the search, read [`recovery.md`](recovery.md). Preserve the query, Search Depth, unfinished required sources, and quality gates; retry the blocked search step after recovery.
 
-## 6. 停止与完成判断
+## 6. Stop and classify completion
 
-**Capability Requirement：** 对照 Search Depth、必需来源、质量门、新增候选收益与用户声明的资源边界决定停止。不要用固定结果数量替代过程完成。
+**Capability Requirement:** Stop against Search Depth, required sources, quality gates, marginal discovery value, and declared resource limits. Never substitute a result count for process completion.
 
-Search Completion Status 只能是：
+Use exactly one Search Completion Status:
 
-- `complete`：所有必需来源和质量门均完成；
-- `complete_with_limits`：必需工作完成，但可选覆盖失败，或已声明的时间、访问、成本等资源边界阻止进一步发现；
-- `incomplete`：任一必需来源或质量门失败。
+- `complete`: all required sources and quality gates succeeded;
+- `complete_with_limits`: required work succeeded, but optional coverage failed or a declared time, access, or cost boundary stopped further discovery;
+- `incomplete`: any required source or quality gate failed.
 
-**后置条件：** 状态由实际证据支持，并有清楚的停止理由和重要限制；工具调用成功、结果很多或 closed OA 状态都不能单独决定完成。
+**Postcondition:** Evidence supports the status, stopping reason, and material limitations. Tool success, a large result set, or closed OA status alone cannot determine completion.
 
-## 7. 交付与下载接力
+## 7. Deliver and hand off downloads
 
-**Capability Requirement：** 将已验证候选、OA 状态、完成证据与限制综合成适配用户目标的 Search Summary；组合请求还需保留用户选择边界，并把选定集合交给 PDF 获取工作流。
+**Capability Requirement:** Synthesize verified candidates, OA status, completion evidence, and limitations into a Search Summary shaped to the user's goal. For combined requests, preserve the selection boundary and hand only the chosen set to PDF acquisition.
 
-以 Search Summary 回答用户真正关心的问题：突出最有用的已验证候选、身份或作者消歧证据、OA 状态、Search Completion Status、停止理由和会影响使用的重要限制。表达和详略随任务调整，不固化报告模板。
+Emphasize useful verified candidates, identity or author-resolution evidence, OA status, Search Completion Status, stopping reason, and material limits. Adapt detail and structure to the request instead of enforcing a report template.
 
-若用户要求“搜索并下载”，先完成 Search Summary 并等待用户选出有限集合。用户选定后，读取 [`download.md`](download.md)，将已验证标识符作为已知标识符集合执行；没有可验证标识符的选中项先按下载工作流的列表身份校验边界解析。搜索行为本身不授权下载全部候选。
+For search-then-download, deliver the Search Summary and wait for a finite selection. Then read [`download.md`](download.md). Pass verified identifiers through the known-identifier branch; resolve selected items without identifiers through the title/list identity boundary. Search does not authorize downloading every candidate.
 
-**后置条件：** 普通检索以可判断的 Search Summary 完成；检索后下载则只在用户选定集合后进入下载 User Route，并以最终 PDF 结果而非搜索成功作为组合请求的完成证据。
+**Postcondition:** A search-only route ends with a usable Search Summary. A combined route enters PDF acquisition only after selection and completes on final PDF outcomes, not search success.
