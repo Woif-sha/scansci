@@ -1,62 +1,64 @@
 # scansci
 
-`scansci` is a lightweight, manually invoked Agent Skill for academic literature discovery, bibliographic identity verification, and PDF acquisition. It orchestrates capabilities exposed by the separate `scansci-pdf` MCP server; the Skill is named `scansci`, while `scansci-pdf` refers to the MCP/upstream project.
+简体中文 | [English](README_EN.md)
 
-## Scope
+`scansci` 是一个轻量、纯手动调用的 Agent Skill，用于学术文献检索、书目身份校验和 PDF 获取。它编排独立的 `scansci-pdf` MCP 服务所提供的能力：本仓库的 Skill 名为 `scansci`，`scansci-pdf` 则指 MCP 服务及上游项目。
 
-The Skill loads one of three workflows on demand:
+## 能力范围
 
-- Topic or author search with Quick Search, Standard Search, or explicitly requested Systematic Search, including identity verification, OA status, and Search Completion Status.
-- PDF acquisition from a finite DOI, DOI URL, arXiv ID, or PMID set, or from a title/citation list containing titles, APA citations, BibTeX, and DOI values.
-- Institutional access and targeted recovery, loaded only when explicitly requested or needed by Route Evidence, followed by a retry of the original search/download route.
+Skill 会按需加载三个工作流之一：
 
-Paper reading, OCR, full-text extraction, analysis, comparison, summarization, translation, review writing, citation-format export, Zotero management, and non-academic PDFs are outside this Skill.
+- 主题或作者检索：支持 Quick Search、Standard Search 和显式请求的 Systematic Search，并完成身份校验、OA 状态判断及 Search Completion Status 报告。
+- PDF 获取：支持有限的 DOI、DOI URL、arXiv ID、PMID 集合，以及包含题名、APA 引用、BibTeX 和 DOI 的文献列表。
+- 机构访问与针对性恢复：只在用户明确请求或 Route Evidence 表明需要时加载，完成后返回并重试原检索或下载任务。
 
-## Invocation
+论文阅读、OCR、全文提取、分析、比较、摘要、翻译、综述写作、引文格式导出、Zotero 管理和非学术 PDF 不属于本 Skill。
 
-Select or invoke `scansci` explicitly in Codex, then provide a topic, author, paper identifier, title, or citation list. `disable-model-invocation: true` prevents ordinary academic discussion, DOI text, or adjacent tasks from starting it automatically.
+## 调用方式
 
-Interaction boundaries:
+在 Codex 中手动选择或调用 `scansci`，然后提供主题、作者、论文标识符、题名或文献列表。`disable-model-invocation: true` 确保普通学术讨论、DOI 文本或相邻任务不会自动启动本 Skill。
 
-- A finite identifier set supplied by the user downloads without a second item confirmation.
-- A queue produced by title/list resolution contains only verified identities and is confirmed once with its count and Paper Library.
-- Search-then-download first delivers a Search Summary, waits for a finite selection, and only then loads PDF acquisition. Search never authorizes downloading every candidate.
-- Login and diagnostics are recovery steps. They return to the original task; tool success alone is not User Route completion.
+主要交互边界：
 
-## Local storage
+- 用户明确提供的有限标识符集合直接下载，不重复确认条目集合。
+- 由题名或列表解析形成的下载队列只包含身份已验证的条目，并在下载前连同数量和 Paper Library 确认一次。
+- “检索并下载”先交付 Search Summary，等待用户选择有限集合，再加载 PDF 获取工作流；检索本身不授权下载全部候选。
+- 登录与诊断只是恢复步骤，完成后必须回到原任务；工具调用成功不等于 User Route 完成。
 
-Final PDFs go to the user-selected Paper Library; transient scansci data goes to the Scan Cache. Their real paths exist only in local `scansci-pdf` MCP configuration. They may differ or be the same, and neither the portable Skill nor this repository stores personal absolute paths.
+## 本地存储
 
-The local confirmation marker contains only `schema_version`, `paper_library_explicit`, and `scan_cache_explicit`; it never copies real paths. Its authoritative definition lives in the shared download contract in [`workflows/download.md`](workflows/download.md).
+最终 PDF 写入用户选择的 Paper Library，临时 scansci 数据写入 Scan Cache。真实路径只存在于本机 `scansci-pdf` MCP 配置中，两者可以不同，也可以相同；portable Skill 和本仓库都不保存个人绝对路径。
 
-Built-in default paths require a user choice before the first download. Existing non-default paths are confirmed or replaced once, then reused.
+本机确认标记只包含 `schema_version`、`paper_library_explicit` 和 `scan_cache_explicit`，不会复制真实路径。权威定义位于 [`workflows/download.md`](workflows/download.md) 的共享下载契约中。
 
-## Structure
+首次使用内建默认路径时，用户需要在下载前选择位置；已有非默认路径只确认或替换一次，之后直接复用。
+
+## 项目结构
 
 ```text
 scansci/
-├── SKILL.md                 # manual boundary, runtime contract, minimal dispatch
+├── SKILL.md                 # 手动调用边界、运行契约与最小分派
 ├── workflows/
-│   ├── search.md            # topic/author search and download handoff
-│   ├── download.md          # identifiers, citation lists, shared download contract
-│   └── recovery.md          # institutional access and targeted recovery
-├── CONTEXT.md               # maintainer glossary; absent from the runtime path
-├── AGENTS.md                # repository collaboration rules
-└── docs/agents/             # issue, label, and domain-document conventions
+│   ├── search.md            # 主题/作者检索与下载接力
+│   ├── download.md          # 标识符、文献列表与共享下载契约
+│   └── recovery.md          # 机构访问与针对性恢复
+├── CONTEXT.md               # 维护者词汇表，不进入运行时加载路径
+├── AGENTS.md                # 仓库协作规则
+└── docs/agents/             # issue、标签与领域文档约定
 ```
 
-`SKILL.md` points only to the workflow needed by the current request. `CONTEXT.md` supports maintenance and design discussions but is not referenced by the runtime entry, keeping ordinary invocations lean.
+`SKILL.md` 只指向当前请求需要的工作流。`CONTEXT.md` 用于维护与设计讨论，运行入口不会引用它，从而降低普通调用的上下文开销。
 
-## Design rules
+## 设计原则
 
-- Runtime Tool Schema is the sole authority for tool capabilities, names, parameters, defaults, and return contracts.
-- Workflows define stable Capability Requirements, confirmation boundaries, postconditions, and Route Evidence without binding to volatile tool implementations.
-- Search Summary adapts to the user's goal; there is no fixed result schema or persisted search receipt.
-- Capability Gaps remain explicit and preserve useful partial results instead of silently claiming completion.
-- Structure grows only under observed routing, content, or multi-harness pressure. This version has no routing manifest, rules layer, synchronization script, or acceptance scaffold.
+- Runtime Tool Schema 是工具能力、名称、参数、默认值和返回契约的唯一事实来源。
+- 工作流描述稳定的 Capability Requirement、确认边界、后置条件和 Route Evidence，不绑定容易漂移的工具实现。
+- Search Summary 根据用户目标组织，不定义固定结果结构或持久化 Search Receipt。
+- 能力不足时保留有用的部分结果并明确 Capability Gap，不以静默降级伪装完成。
+- 只有出现实际的路由、内容或多运行环境压力时才扩展结构；当前版本不使用 routing manifest、rules layer、同步脚本或验收脚手架。
 
-## Development and license
+## 开发与许可
 
-This repository derives from [`Rimagination/scansci-pdf/skill`](https://github.com/Rimagination/scansci-pdf/tree/master/skill) at upstream commit [`a4f4d2a`](https://github.com/Rimagination/scansci-pdf/commit/a4f4d2a970e8e95eb1878933c339ba8579d0e7d1). Specifications and work items live in this repository's GitHub Issues.
+本项目源自 [`Rimagination/scansci-pdf/skill`](https://github.com/Rimagination/scansci-pdf/tree/master/skill)，开发基线为上游提交 [`a4f4d2a`](https://github.com/Rimagination/scansci-pdf/commit/a4f4d2a970e8e95eb1878933c339ba8579d0e7d1)。规格和任务通过本仓库的 GitHub Issues 管理。
 
-Commit only the Skill definition, required agent configuration, licensing, and concise project documentation. Do not commit papers, downloaded files, citation exports, credentials, cookies, caches, research notes, or other generated artifacts. The project retains Apache License 2.0; users remain responsible for applicable law, publisher terms, and institutional-access policies.
+仓库只接收 Skill 定义、必要的 Agent 配置、许可和简洁项目文档。请勿提交论文、下载文件、引文导出、凭据、Cookie、缓存、研究笔记或其他生成产物。项目沿用 Apache License 2.0；使用者应遵守适用法律、出版商条款和机构访问政策。
