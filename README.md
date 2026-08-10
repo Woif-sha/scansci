@@ -1,20 +1,62 @@
 # scansci
 
-面向学术论文检索、下载、引文导出与机构访问流程的 Agent Skill 二次开发项目。
+`scansci` is a lightweight, manually invoked Agent Skill for academic literature discovery, bibliographic identity verification, and PDF acquisition. It orchestrates capabilities exposed by the separate `scansci-pdf` MCP server; the Skill is named `scansci`, while `scansci-pdf` refers to the MCP/upstream project.
 
-## 上游来源
+## Scope
 
-本项目以 [`Rimagination/scansci-pdf/skill`](https://github.com/Rimagination/scansci-pdf/tree/master/skill) 为开发基线，初始版本固定于上游提交 [`a4f4d2a`](https://github.com/Rimagination/scansci-pdf/commit/a4f4d2a970e8e95eb1878933c339ba8579d0e7d1)。原始 `SKILL.md` 在首次提交中保持未修改。
+The Skill loads one of three workflows on demand:
 
-## 仓库范围
+- Topic or author search with Quick Search, Standard Search, or explicitly requested Systematic Search, including identity verification, OA status, and Search Completion Status.
+- PDF acquisition from a finite DOI, DOI URL, arXiv ID, or PMID set, or from a title/citation list containing titles, APA citations, BibTeX, and DOI values.
+- Institutional access and targeted recovery, loaded only when explicitly requested or needed by Route Evidence, followed by a retry of the original search/download route.
 
-- `SKILL.md`：技能定义与工具编排规则。
-- `AGENTS.md`：本仓库的 Agent 协作入口。
-- `docs/agents/`：技能依赖的最小问题跟踪与领域文档配置。
-- `LICENSE`：继承上游 Apache License 2.0 许可与归属声明。
+Paper reading, OCR, full-text extraction, analysis, comparison, summarization, translation, review writing, citation-format export, Zotero management, and non-academic PDFs are outside this Skill.
 
-论文、下载结果、引文导出、研究笔记及其他非核心文档均由 `.gitignore` 排除，不进入仓库。
+## Invocation
 
-## 合规使用
+Select or invoke `scansci` explicitly in Codex, then provide a topic, author, paper identifier, title, or citation list. `disable-model-invocation: true` prevents ordinary academic discussion, DOI text, or adjacent tasks from starting it automatically.
 
-使用者应遵守所在地区法律、出版商条款及机构访问政策。本项目不提供或存储论文内容、账户凭据或访问令牌。
+Interaction boundaries:
+
+- A finite identifier set supplied by the user downloads without a second item confirmation.
+- A queue produced by title/list resolution contains only verified identities and is confirmed once with its count and Paper Library.
+- Search-then-download first delivers a Search Summary, waits for a finite selection, and only then loads PDF acquisition. Search never authorizes downloading every candidate.
+- Login and diagnostics are recovery steps. They return to the original task; tool success alone is not User Route completion.
+
+## Local storage
+
+Final PDFs go to the user-selected Paper Library; transient scansci data goes to the Scan Cache. Their real paths exist only in local `scansci-pdf` MCP configuration. They may differ or be the same, and neither the portable Skill nor this repository stores personal absolute paths.
+
+The local confirmation marker contains only `schema_version`, `paper_library_explicit`, and `scan_cache_explicit`; it never copies real paths. Its authoritative definition lives in the shared download contract in [`workflows/download.md`](workflows/download.md).
+
+Built-in default paths require a user choice before the first download. Existing non-default paths are confirmed or replaced once, then reused.
+
+## Structure
+
+```text
+scansci/
+├── SKILL.md                 # manual boundary, runtime contract, minimal dispatch
+├── workflows/
+│   ├── search.md            # topic/author search and download handoff
+│   ├── download.md          # identifiers, citation lists, shared download contract
+│   └── recovery.md          # institutional access and targeted recovery
+├── CONTEXT.md               # maintainer glossary; absent from the runtime path
+├── AGENTS.md                # repository collaboration rules
+└── docs/agents/             # issue, label, and domain-document conventions
+```
+
+`SKILL.md` points only to the workflow needed by the current request. `CONTEXT.md` supports maintenance and design discussions but is not referenced by the runtime entry, keeping ordinary invocations lean.
+
+## Design rules
+
+- Runtime Tool Schema is the sole authority for tool capabilities, names, parameters, defaults, and return contracts.
+- Workflows define stable Capability Requirements, confirmation boundaries, postconditions, and Route Evidence without binding to volatile tool implementations.
+- Search Summary adapts to the user's goal; there is no fixed result schema or persisted search receipt.
+- Capability Gaps remain explicit and preserve useful partial results instead of silently claiming completion.
+- Structure grows only under observed routing, content, or multi-harness pressure. This version has no routing manifest, rules layer, synchronization script, or acceptance scaffold.
+
+## Development and license
+
+This repository derives from [`Rimagination/scansci-pdf/skill`](https://github.com/Rimagination/scansci-pdf/tree/master/skill) at upstream commit [`a4f4d2a`](https://github.com/Rimagination/scansci-pdf/commit/a4f4d2a970e8e95eb1878933c339ba8579d0e7d1). Specifications and work items live in this repository's GitHub Issues.
+
+Commit only the Skill definition, required agent configuration, licensing, and concise project documentation. Do not commit papers, downloaded files, citation exports, credentials, cookies, caches, research notes, or other generated artifacts. The project retains Apache License 2.0; users remain responsible for applicable law, publisher terms, and institutional-access policies.
