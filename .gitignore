@@ -1,0 +1,48 @@
+# Local and generated documents
+/*.md
+!/README.md
+!/SKILL.md
+!/AGENTS.md
+!/CONTEXT.md
+/docs/*
+!/docs/agents/
+/docs/agents/*
+!/docs/agents/issue-tracker.md
+!/docs/agents/domain.md
+!/docs/agents/triage-labels.md
+/notes/
+/research/
+/.scratch/
+
+# Downloaded papers and citation exports
+/downloads/
+/papers/
+/output/
+/artifacts/
+*.pdf
+*.bib
+*.ris
+*.enw
+*.doc
+*.docx
+*.ppt
+*.pptx
+*.xls
+*.xlsx
+
+# Local runtime state
+/.env
+/.env.*
+!/.env.example
+/tmp/
+/temp/
+*.log
+*.cache
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+
+# Editor settings
+/.idea/
+/.vscode/
