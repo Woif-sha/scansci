@@ -1,6 +1,7 @@
 # Local and generated documents
 /*.md
 !/README.md
+!/README_EN.md
 !/SKILL.md
 !/AGENTS.md
 !/CONTEXT.md
