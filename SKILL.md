@@ -18,7 +18,7 @@ disable-model-invocation: true
 
 ## 分派
 
-- 用户提供一个或有限多个 DOI、DOI URL、arXiv ID 或 PMID 并要求获取 PDF：读取并执行 [`workflows/download.md`](workflows/download.md)。
-- 其他现有的学术文献检索、列表获取、机构访问或故障恢复请求：读取 [`workflows/legacy.md`](workflows/legacy.md)，直到相应 User Route 完成迁移。
+- 用户提供一个或有限多个 DOI、DOI URL、arXiv ID 或 PMID，或者提供引用文件、粘贴的引用列表并要求获取 PDF：读取并执行 [`workflows/download.md`](workflows/download.md)。
+- 其他现有的学术文献检索、机构访问或故障恢复请求：读取 [`workflows/legacy.md`](workflows/legacy.md)，直到相应 User Route 完成迁移。
 
 每次只加载当前 User Route 所需的工作流。原任务完成前，不把中间搜索、配置、登录或诊断步骤当作最终结果。
