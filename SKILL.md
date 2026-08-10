@@ -16,7 +16,7 @@ disable-model-invocation: true
 ## 分派
 
 - 用户按主题或作者检索文献，包括“检索后下载”：先读取并执行 [`workflows/search.md`](workflows/search.md)。只有用户从 Search Summary 中选定有限集合后，才读取下载工作流。
-- 用户提供一个或有限多个 DOI、DOI URL、arXiv ID 或 PMID，或者提供引用文件、粘贴的引用列表并要求获取 PDF：读取并执行 [`workflows/download.md`](workflows/download.md)。
+- 用户只提供单篇论文题名、一个或有限多个 DOI、DOI URL、arXiv ID、PMID，或者提供引用文件、粘贴的引用列表并要求获取 PDF：读取并执行 [`workflows/download.md`](workflows/download.md)。
 - 用户明确请求机构访问或故障诊断，或者当前 User Route 的证据表明认证、网络、代理、环境或运行时恢复会改变下一步行动：读取 [`workflows/recovery.md`](workflows/recovery.md)，完成后返回并重试原 User Route。
 
 每次只加载当前 User Route 所需的工作流。原任务完成前，不把中间搜索、配置、登录或诊断步骤当作最终结果。

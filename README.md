@@ -6,7 +6,7 @@
 
 Skill 提供三条按需加载的流程：
 
-- 主题或作者检索：支持 Quick、Standard 和显式请求的 Systematic Search，核验候选身份与 OA 状态，并报告检索完成状态和限制。
+- 主题或作者检索：支持 Quick Search、Standard Search 和显式请求的 Systematic Search，核验候选身份与 OA 状态，并报告 Search Completion Status 和限制。
 - PDF 获取：支持有限 DOI、DOI URL、arXiv ID、PMID 集合，以及题名、APA、BibTeX、DOI 等混合文献列表。
 - 机构访问与故障恢复：仅在用户明确请求或原任务证据需要时加载；认证或诊断后必须返回并重试原检索/下载任务。
 
@@ -27,15 +27,7 @@ Skill 提供三条按需加载的流程：
 
 最终 PDF 写入用户选择的 Paper Library，临时数据写入 Scan Cache。两个真实路径只存在于本机 scansci MCP 配置中，可以不同，也可以相同；portable Skill 和仓库不保存个人绝对路径。
 
-独立的本机确认标记只记录路径是否由用户明确选择或确认：
-
-```json
-{
-  "schema_version": 1,
-  "paper_library_explicit": true,
-  "scan_cache_explicit": true
-}
-```
+独立的本机确认标记只记录 `schema_version`、`paper_library_explicit` 和 `scan_cache_explicit`，不复制真实路径；其权威结构定义在 [`workflows/download.md`](workflows/download.md) 的共享下载契约中。
 
 首次使用内建默认路径时，下载前需要选择两个位置；已有非默认位置则只确认或修改一次。确认后的配置在后续有限下载中复用。
 
