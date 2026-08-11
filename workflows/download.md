@@ -36,6 +36,8 @@ Classify entries as:
 
 ## Shared download contract
 
+Before any local side effect, read [`../conventions/storage.md`](../conventions/storage.md). It is the sole artifact-routing contract.
+
 ### 1. Establish local storage
 
 **Capability Requirement:** Read the actual Paper Library and Scan Cache paths from local scansci configuration and read the separate explicit-confirmation marker. The portable Skill never stores, infers, or illustrates a user's absolute paths.
@@ -50,7 +52,7 @@ The marker contains only:
 }
 ```
 
-Actual paths remain only in local MCP configuration; the marker never duplicates them. The user chooses the locations independently and may choose the same path for both.
+Actual paths remain only in local MCP configuration; the marker never duplicates them. The user chooses two distinct logical locations. The Scan Cache may be one named child of the Paper Library.
 
 Evaluate each location independently:
 
@@ -62,7 +64,7 @@ Combine all unresolved locations into one prompt. This covers `{false,false}`, m
 
 A user choice or confirmation authorizes the corresponding local configuration and marker update without another confirmation. If the Runtime Tool Schema cannot inspect or update the required state, report the Capability Gap and stop before file side effects.
 
-**Postcondition:** Local configuration supplies both real paths and each explicit state is verifiable; otherwise downloading does not begin.
+**Postcondition:** Local configuration supplies both real paths, each explicit state is verifiable, and the locations satisfy the storage convention; otherwise downloading does not begin.
 
 ### 2. Confirm the side-effect boundary
 
@@ -76,13 +78,15 @@ A user choice or confirmation authorizes the corresponding local configuration a
 
 ### 3. Acquire PDFs
 
-**Capability Requirement:** Bind current Runtime Tool Schema capabilities to each verified identifier. Honor an explicitly requested source. Otherwise prioritize formal publishers, formal scholarly sources such as IEEE/ACM, OA sources, and institutional access before other currently exposed capabilities. This is a category priority, not a static source or tool list.
+**Capability Requirement:** Bind current Runtime Tool Schema capabilities to each verified identifier. Honor an explicitly requested or rejected source. Otherwise prioritize formal publishers and scholarly sources, using institutional access when required, then OA and other currently exposed legal capabilities. This is a category priority, not a static tool list. A publisher-only or no-OA request forbids tools whose source fallback cannot be constrained.
+
+Route all candidates and run artifacts to the Scan Cache. Promote exactly one PDF only after the storage convention's validation gate succeeds.
 
 Preserve per-item identity and outcome. One failure never cancels other valid items, and invalid or unresolved items are not retried.
 
 If Route Evidence shows that a paywall, institutional authentication, network, proxy, environment, or runtime problem blocks acquisition and recovery would change the next action, read [`recovery.md`](recovery.md). Preserve the item, attempted source categories, failure evidence, and this step's postcondition. Retry this step after recovery; login or diagnostics are not download success.
 
-**Postcondition:** Every verified item has success or failure Route Evidence. A successful item has a usable final PDF path inside the confirmed Paper Library. Record any unmet capability or access condition as a Capability Gap.
+**Postcondition:** Every verified item has success or failure Route Evidence. A successful item has one usable, verified final PDF in the Paper Library and no new cache/runtime artifact beside it. Record any unmet capability or access condition as a Capability Gap.
 
 ### 4. Deliver outcomes
 

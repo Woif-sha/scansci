@@ -27,11 +27,13 @@ Interaction boundaries:
 
 ## Local storage
 
-Final PDFs go to the user-selected Paper Library; transient scansci data goes to the Scan Cache. Their real paths exist only in local `scansci-pdf` MCP configuration. They may differ or be the same, and neither the portable Skill nor this repository stores personal absolute paths.
+Verified final PDFs go to the root of the user-selected Paper Library. Candidates, sessions, browser/Tor runtime, run diagnostics, quarantined responses, and indexes go to a distinct Scan Cache. The Scan Cache may be one named child of the Paper Library but cannot be the same directory. Real paths exist only in local `scansci-pdf` MCP configuration; neither the portable Skill nor this repository stores personal absolute paths.
 
-The local confirmation marker contains only `schema_version`, `paper_library_explicit`, and `scan_cache_explicit`; it never copies real paths. Its authoritative definition lives in the shared download contract in [`workflows/download.md`](workflows/download.md).
+The local confirmation marker contains only `schema_version`, `paper_library_explicit`, and `scan_cache_explicit`; it never copies real paths. Path confirmation lives in [`workflows/download.md`](workflows/download.md), while [`conventions/storage.md`](conventions/storage.md) is the sole artifact-routing contract.
 
 Built-in default paths require a user choice before the first download. Existing non-default paths are confirmed or replaced once, then reused.
+
+Institutional access prefers a scansci session the downloader can reuse. Publisher sessions do not cross domains; the user completes credentials and verification only in the visible login interface. Cookie replay may serve ordinary paywalls, while Cloudflare-protected downloads stay in the same live browser context and activate the publisher's formal download control. See [`workflows/recovery.md`](workflows/recovery.md).
 
 ## Structure
 
@@ -42,6 +44,8 @@ scansci/
 │   ├── search.md            # topic/author search and download handoff
 │   ├── download.md          # identifiers, citation lists, shared download contract
 │   └── recovery.md          # institutional access and targeted recovery
+├── conventions/
+│   └── storage.md           # sole Paper Library/Scan Cache routing convention
 ├── CONTEXT.md               # maintainer glossary; absent from the runtime path
 ├── AGENTS.md                # repository collaboration rules
 └── docs/agents/             # issue, label, and domain-document conventions
@@ -55,7 +59,7 @@ scansci/
 - Workflows define stable Capability Requirements, confirmation boundaries, postconditions, and Route Evidence without binding to volatile tool implementations.
 - Search Summary adapts to the user's goal; there is no fixed result schema or persisted search receipt.
 - Capability Gaps remain explicit and preserve useful partial results instead of silently claiming completion.
-- Structure grows only under observed routing, content, or multi-harness pressure. This version has no routing manifest, rules layer, synchronization script, or acceptance scaffold.
+- Structure grows only under observed pressure. This compact layout loads workflows and one storage convention on demand; it has no routing manifest, synchronization script, or acceptance scaffold.
 
 ## Development and license
 

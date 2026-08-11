@@ -1,55 +1,57 @@
 # Institutional access and recovery
 
-This file defines Support Workflows. Load it only on an explicit institutional-access/diagnostic request or when Route Evidence shows recovery would change the next action. Ordinary search and download routes do not preload it. Login, diagnostics, and environment readiness are never standalone completion evidence.
+Load this Support Workflow only for an explicit institutional-access/diagnostic request or when Route Evidence shows recovery would change the original search or download step. Login, diagnostics, and environment readiness are never standalone completion evidence.
 
-## 1. Preserve recovery context
+Before session, browser, runtime, diagnostic, or temporary-file writes, read [`../conventions/storage.md`](../conventions/storage.md).
 
-**Capability Requirement:** Record the original User Route, blocked step, relevant papers or query, completed work, failure evidence, and remaining postcondition. For explicit recovery requests, identify the search or PDF outcome the recovery is meant to restore.
+## 1. Preserve the retry point
 
-**Postcondition:** The Support Workflow has a retry point. Without an original-task context, ask only for the minimum information needed to define one.
+Record the original User Route, blocked step, papers/query, completed work, source policy, failure evidence, and remaining postcondition. Ask only for information required to restore an absent retry point.
 
-## 2. Select a recovery branch
+**Postcondition:** the exact original step can be retried without expanding scope or repeating an authorized queue/path confirmation.
 
-**Capability Requirement:** Interpret the blocked step's evidence and choose the smallest Support Workflow that can restore it, or establish a Capability Gap in the current Runtime Tool Schema.
+## 2. Select the smallest branch
 
-- `institutional_access`: paywall, expired login, required institutional authentication, or an explicit institutional-access request;
-- `diagnostics`: network, proxy, environment, or runtime failure where diagnosis determines a repair or alternative;
-- `capability_gap`: no current capability can restore the blocked step.
+- `institutional_access`: paywall, expired or publisher-specific session, required institutional authentication;
+- `diagnostics`: network, proxy, environment, browser, or runtime evidence determines the next action;
+- `capability_gap`: no current capability can restore the step without violating source or storage policy.
 
-Return ordinary no-results, closed/unknown OA status, a single source failure, or a route with remaining higher-priority sources to the original workflow instead of widening into recovery.
+Return ordinary no-results, closed/unknown OA status, or a single failed source with remaining allowed sources to the original workflow.
 
-**Postcondition:** The branch is supported by concrete failure evidence, or an evidence-backed Capability Gap is ready to report.
+**Postcondition:** concrete evidence supports one branch.
 
-## 3. Restore institutional access
+## 3. Establish publisher access
 
 Run only for `institutional_access`.
 
-**Capability Requirement:** Bind an authentication capability suited to the paper, publisher, or institution from the Runtime Tool Schema and open the required login interface directly. Tell the user exactly what to do there and when to return. Credentials stay in the login interface; never collect, store, or repeat them in conversation or the Skill.
+Bind a current authentication capability suited to the publisher and institution. Prefer a scansci-owned browser/session that the downloader can reuse. A login in an unrelated system-browser profile is not reusable unless the Runtime Tool Schema exposes an explicit session-import capability.
 
-Honor an explicitly requested access source. Otherwise preserve the download workflow's source priority without hard-coding a login tool or institution as the default.
+Publisher sessions are domain-specific: an IEEE session does not authenticate ACM. Store publisher and institution state separately in the Scan Cache. The user completes SSO, CAPTCHA, OTP, or credentials in the visible login interface; automation remains idle on human-verification pages and never collects or repeats credentials.
 
-**Postcondition:** Route Evidence shows the authenticated session can serve the blocked step, or authentication has a clear failure/Capability Gap. Opening the interface or completing a login action is not completion of the original task.
+When Route Evidence reports synchronous Playwright inside an active asyncio loop, restarting the same MCP version or installing a browser does not change that boundary. Use an available scansci execution surface outside the loop, or report a Capability Gap; do not modify upstream code unless requested.
 
-## 4. Diagnose failures
+**Postcondition:** Route Evidence shows the session can serve the blocked publisher step, not merely that login UI opened or SSO completed.
 
-Run only for `diagnostics`.
+## 4. Acquire through the authenticated session
 
-**Capability Requirement:** Select the smallest current Runtime Tool Schema capability that distinguishes the next action for the network, proxy, environment, or runtime failure. Diagnose only the original failure; do not expand an ordinary error into a general health check or hide it with silent fallback.
+Retry the publisher article/PDF in the authenticated scansci session:
 
-Report the conclusion and necessary action. Pause when the user must change an external network, grant authority, or choose configuration. Execute only reversible recovery actions already authorized within the task.
+- ordinary paywall: session-cookie replay may be sufficient;
+- authenticated `403` or Cloudflare: keep the same live browser context, open the publisher article, activate its formal `Download PDF` control, and capture the browser download event;
+- DOI redirect connection closure: resolve the verified direct publisher article/document URL and retry without the redirect.
 
-**Postcondition:** The failure is repaired or converted into a specific user action, Capability Gap, or viable action in the original workflow.
+Keep the user's source policy. Do not replace a requested publisher version with OA or a different source. Apply the storage convention's promotion gate; HTTP `200`, content type, or filename alone is not success.
 
-## 5. Return and retry
+**Postcondition:** the blocked item has a verified formal PDF candidate or specific failure evidence.
 
-**Capability Requirement:** Restore the saved User Route context, retry the exact blocked step, and return new Route Evidence to the original workflow.
+## 5. Diagnose other failures
 
-Reuse the original papers, query, source preference, Search Depth, download queue, and local configuration. Do not re-confirm an authorized set or path, and do not expand scope during recovery.
+Run only for `diagnostics`. Use the smallest current capability that distinguishes the next action. Diagnose the original failure; avoid general health checks and silent fallback. Execute only reversible recovery already authorized within the task.
 
-Let the original workflow classify the retry:
+**Postcondition:** the failure is repaired or converted into one specific user action, Capability Gap, or viable retry.
 
-- search returns to Search Completion Status and Search Summary;
-- PDF acquisition returns to per-item success, failure, unresolved status, and final paths;
-- an unmet postcondition returns partial results and a Capability Gap.
+## 6. Return and retry
 
-Report only the diagnostic conclusion, required action, and retry result. The Support Workflow ends only after control returns to the original User Route and that route has an honest final status.
+Restore the saved User Route and retry its exact blocked step with the original papers, query, source policy, Search Depth, queue, and local configuration. The original workflow classifies completion.
+
+Report only the recovery conclusion, required action, and retry outcome. The Support Workflow ends after control returns to the original route and that route has an honest final status.

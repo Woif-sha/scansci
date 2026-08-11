@@ -13,12 +13,24 @@ An institutional-access or diagnostic workflow that restores a User Route and th
 _Avoid_: User route, terminal task
 
 **Paper Library**:
-A user-configured local directory containing the final downloaded PDF files.
-_Avoid_: Cache, temporary directory
+A user-configured local directory whose root contains only verified final paper PDFs and, when nested, the single configured Scan Cache directory.
+_Avoid_: Cache, candidate directory, publisher workspace
 
 **Scan Cache**:
-A user-configured local directory containing transient scansci data. Its location is entirely user-selected and may be the same path as the Paper Library.
+A distinct user-configured logical location containing per-identifier candidates and metadata, sessions, runtime state, run diagnostics, quarantine, and indexes. It may be one named child of the Paper Library but never the same directory.
 _Avoid_: System-selected cache location
+
+**Download Candidate**:
+A source payload held under the Scan Cache until format, identity, and requested source/version evidence satisfies the promotion gate.
+_Avoid_: Final PDF, successful HTTP response
+
+**Promotion**:
+The move of one verified Download Candidate into the Paper Library as the unique final paper PDF.
+_Avoid_: Copying run outputs, trusting a `.pdf` suffix
+
+**Authenticated Publisher Session**:
+A publisher-domain-specific session established in a browser/profile the acquisition capability can reuse. Institution SSO may help establish it but does not make sessions interchangeable across publishers.
+_Avoid_: Generic institution login, system-browser login without import evidence
 
 **Explicit Local Configuration**:
 A path or setting chosen through conversation and stored only in the user's local scansci configuration. It is not part of the portable Skill definition.

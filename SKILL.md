@@ -16,7 +16,7 @@ Run only after explicit user invocation. This Skill covers academic literature d
 ## Dispatch
 
 - Topic or author search, including search-then-download: read [`workflows/search.md`](workflows/search.md). Load the download workflow only after the user selects a finite set from the Search Summary.
-- A single title, one or a finite set of DOI, DOI URL, arXiv ID, or PMID values, or a citation file/pasted list requested as PDFs: read [`workflows/download.md`](workflows/download.md).
-- Explicit institutional access or diagnostics, or Route Evidence that authentication, network, proxy, environment, or runtime recovery would change the next action: read [`workflows/recovery.md`](workflows/recovery.md), then return to and retry the original User Route.
+- A single title, one or a finite set of DOI, DOI URL, arXiv ID, or PMID values, or a citation file/pasted list requested as PDFs: read [`workflows/download.md`](workflows/download.md). It routes the storage convention before file side effects.
+- Explicit institutional access or diagnostics, or Route Evidence that authentication, network, proxy, environment, or runtime recovery would change the next action: read [`workflows/recovery.md`](workflows/recovery.md). It routes the storage convention before session or runtime writes, then returns to the original User Route.
 
 Load only the workflow needed by the current route. Search, configuration, login, and diagnostics are intermediate work, not completion of the original request.

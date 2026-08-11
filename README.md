@@ -27,11 +27,13 @@ Skill 会按需加载三个工作流之一：
 
 ## 本地存储
 
-最终 PDF 写入用户选择的 Paper Library，临时 scansci 数据写入 Scan Cache。真实路径只存在于本机 `scansci-pdf` MCP 配置中，两者可以不同，也可以相同；portable Skill 和本仓库都不保存个人绝对路径。
+最终且已验证的 PDF 写入用户选择的 Paper Library 根目录；候选文件、会话、浏览器/Tor 运行时、批次诊断、隔离响应和索引写入独立的 Scan Cache。Scan Cache 可以是 Paper Library 的一个命名子目录，但不能与其为同一目录。真实路径只存在于本机 `scansci-pdf` MCP 配置中；portable Skill 和本仓库都不保存个人绝对路径。
 
-本机确认标记只包含 `schema_version`、`paper_library_explicit` 和 `scan_cache_explicit`，不会复制真实路径。权威定义位于 [`workflows/download.md`](workflows/download.md) 的共享下载契约中。
+本机确认标记只包含 `schema_version`、`paper_library_explicit` 和 `scan_cache_explicit`，不会复制真实路径。路径确认位于 [`workflows/download.md`](workflows/download.md)，唯一落盘规则位于 [`conventions/storage.md`](conventions/storage.md)。
 
 首次使用内建默认路径时，用户需要在下载前选择位置；已有非默认路径只确认或替换一次，之后直接复用。
+
+机构认证优先使用下载器可复用的 scansci 会话。出版社会话不跨域复用；验证码和凭据只由用户在可见登录界面完成。普通付费墙可复用会话 cookie，Cloudflare 场景则保持同一浏览器上下文并从出版社页面触发正式下载。权威流程位于 [`workflows/recovery.md`](workflows/recovery.md)。
 
 ## 项目结构
 
@@ -42,6 +44,8 @@ scansci/
 │   ├── search.md            # 主题/作者检索与下载接力
 │   ├── download.md          # 标识符、文献列表与共享下载契约
 │   └── recovery.md          # 机构访问与针对性恢复
+├── conventions/
+│   └── storage.md           # Paper Library/Scan Cache 唯一落盘约定
 ├── CONTEXT.md               # 维护者词汇表，不进入运行时加载路径
 ├── AGENTS.md                # 仓库协作规则
 └── docs/agents/             # issue、标签与领域文档约定
@@ -55,7 +59,7 @@ scansci/
 - 工作流描述稳定的 Capability Requirement、确认边界、后置条件和 Route Evidence，不绑定容易漂移的工具实现。
 - Search Summary 根据用户目标组织，不定义固定结果结构或持久化 Search Receipt。
 - 能力不足时保留有用的部分结果并明确 Capability Gap，不以静默降级伪装完成。
-- 只有出现实际的路由、内容或多运行环境压力时才扩展结构；当前版本不使用 routing manifest、rules layer、同步脚本或验收脚手架。
+- 只有出现实际压力时才扩展结构；当前紧凑结构按需加载 workflow 与单一 storage convention，不使用 routing manifest、同步脚本或验收脚手架。
 
 ## 开发与许可
 
