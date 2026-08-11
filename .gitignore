@@ -32,6 +32,7 @@
 *.xlsx
 
 # Local runtime state
+/.openskills.json
 /.env
 /.env.*
 !/.env.example
