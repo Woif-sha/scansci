@@ -35,6 +35,8 @@ Skill 会按需加载三个工作流之一：
 
 机构认证优先使用下载器可复用的 scansci 会话。出版社会话不跨域复用；验证码和凭据只由用户在可见登录界面完成。普通付费墙可复用会话 cookie，Cloudflare 场景则保持同一浏览器上下文并从出版社页面触发正式下载。权威流程位于 [`workflows/recovery.md`](workflows/recovery.md)。
 
+正式出版商下载从已验证的文章页开始，在同一执行面和持久化 publisher profile 中完成页面内机构登录、返回文章、触发正式 PDF 控件和响应捕获。出版社/运行时失败的条件分类位于 [`gotchas/publisher-access.md`](gotchas/publisher-access.md)；其中 IEEE `418` 只在精确命中 `Unable to Load Page`/`Unusual Traffic Detected` 证据时停止 IEEE 请求，不改变其他出版社的常规恢复路径。
+
 ## 项目结构
 
 ```text
@@ -46,6 +48,8 @@ scansci/
 │   └── recovery.md          # 机构访问与针对性恢复
 ├── conventions/
 │   └── storage.md           # Paper Library/Scan Cache 唯一落盘约定
+├── gotchas/
+│   └── publisher-access.md  # 出版社会话连续性、失败分类与 IEEE 418 特例
 ├── CONTEXT.md               # 维护者词汇表，不进入运行时加载路径
 ├── AGENTS.md                # 仓库协作规则
 └── docs/agents/             # issue、标签与领域文档约定

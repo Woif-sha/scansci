@@ -35,6 +35,8 @@ Built-in default paths require a user choice before the first download. Existing
 
 Institutional access prefers a scansci session the downloader can reuse. Publisher sessions do not cross domains; the user completes credentials and verification only in the visible login interface. Cookie replay may serve ordinary paywalls, while Cloudflare-protected downloads stay in the same live browser context and activate the publisher's formal download control. See [`workflows/recovery.md`](workflows/recovery.md).
 
+Formal publisher acquisition starts from the verified article page and keeps in-page institutional login, the return to the article, the formal PDF control, and response capture on one execution surface and persistent publisher profile. Conditional publisher/runtime failure classification lives in [`gotchas/publisher-access.md`](gotchas/publisher-access.md). Its IEEE `418` stop applies only to exact `Unable to Load Page`/`Unusual Traffic Detected` evidence and does not alter ordinary recovery for other publishers.
+
 ## Structure
 
 ```text
@@ -46,6 +48,8 @@ scansci/
 │   └── recovery.md          # institutional access and targeted recovery
 ├── conventions/
 │   └── storage.md           # sole Paper Library/Scan Cache routing convention
+├── gotchas/
+│   └── publisher-access.md  # session continuity, failure classes, IEEE 418 exception
 ├── CONTEXT.md               # maintainer glossary; absent from the runtime path
 ├── AGENTS.md                # repository collaboration rules
 └── docs/agents/             # issue, label, and domain-document conventions

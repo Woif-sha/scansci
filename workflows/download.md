@@ -80,6 +80,8 @@ A user choice or confirmation authorizes the corresponding local configuration a
 
 **Capability Requirement:** Bind current Runtime Tool Schema capabilities to each verified identifier. Honor an explicitly requested or rejected source. Otherwise prioritize formal publishers and scholarly sources, using institutional access when required, then OA and other currently exposed legal capabilities. This is a category priority, not a static tool list. A publisher-only or no-OA request forbids tools whose source fallback cannot be constrained.
 
+For a formal publisher route, start from the verified article or document URL and preserve that page context. A direct PDF URL is usable only when Route Evidence shows it returns the requested PDF in the current session. If it returns an authentication wall, challenge, HTML, or a browser-dependent response, preserve the blocked item and enter [`recovery.md`](recovery.md); do not race adjacent login or PDF endpoints as substitutes for the article flow.
+
 Route all candidates and run artifacts to the Scan Cache. Promote exactly one PDF only after the storage convention's validation gate succeeds.
 
 Preserve per-item identity and outcome. One failure never cancels other valid items, and invalid or unresolved items are not retried.
