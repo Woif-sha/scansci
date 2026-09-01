@@ -6,8 +6,9 @@
 
 ## Scope
 
-The Skill loads one of three workflows on demand:
+The Skill loads one of four workflows on demand:
 
+- Bare-invocation maintenance: `$scansci` alone checks the existing `scansci-pdf` checkout for upstream changes, safely fast-forwards it, and synchronizes configured MCP clients.
 - Topic or author search with Quick Search, Standard Search, or explicitly requested Systematic Search, including identity verification, OA status, and Search Completion Status.
 - PDF acquisition from a finite DOI, DOI URL, arXiv ID, or PMID set, or from a title/citation list containing titles, APA citations, BibTeX, and DOI values.
 - Institutional access and targeted recovery, loaded only when explicitly requested or needed by Route Evidence, followed by a retry of the original search/download route.
@@ -16,7 +17,7 @@ Paper reading, OCR, full-text extraction, analysis, comparison, summarization, t
 
 ## Invocation
 
-Select or invoke `scansci` explicitly in Codex, then provide a topic, author, paper identifier, title, or citation list. `disable-model-invocation: true` prevents ordinary academic discussion, DOI text, or adjacent tasks from starting it automatically.
+Select or invoke `scansci` explicitly in Codex, then provide a topic, author, paper identifier, title, or citation list. Invoking `$scansci` without an additional task checks and synchronizes the existing upstream checkout and MCP installation. `disable-model-invocation: true` prevents ordinary academic discussion, DOI text, or adjacent tasks from starting it automatically.
 
 Interaction boundaries:
 
@@ -43,6 +44,7 @@ Formal publisher acquisition starts from the verified article page and keeps in-
 scansci/
 ├── SKILL.md                 # manual boundary, runtime contract, minimal dispatch
 ├── workflows/
+│   ├── maintenance.md       # upstream and MCP maintenance on a bare invocation
 │   ├── search.md            # topic/author search and download handoff
 │   ├── download.md          # identifiers, citation lists, shared download contract
 │   └── recovery.md          # institutional access and targeted recovery

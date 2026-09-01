@@ -6,8 +6,9 @@
 
 ## 能力范围
 
-Skill 会按需加载三个工作流之一：
+Skill 会按需加载四个工作流之一：
 
+- 裸调用维护：仅输入 `$scansci` 时，检查既有 `scansci-pdf` checkout 的上游更新，安全快进并同步已配置的 MCP 客户端。
 - 主题或作者检索：支持 Quick Search、Standard Search 和显式请求的 Systematic Search，并完成身份校验、OA 状态判断及 Search Completion Status 报告。
 - PDF 获取：支持有限的 DOI、DOI URL、arXiv ID、PMID 集合，以及包含题名、APA 引用、BibTeX 和 DOI 的文献列表。
 - 机构访问与针对性恢复：只在用户明确请求或 Route Evidence 表明需要时加载，完成后返回并重试原检索或下载任务。
@@ -16,7 +17,7 @@ Skill 会按需加载三个工作流之一：
 
 ## 调用方式
 
-在 Codex 中手动选择或调用 `scansci`，然后提供主题、作者、论文标识符、题名或文献列表。`disable-model-invocation: true` 确保普通学术讨论、DOI 文本或相邻任务不会自动启动本 Skill。
+在 Codex 中手动选择或调用 `scansci`，然后提供主题、作者、论文标识符、题名或文献列表。仅调用 `$scansci` 而不附加任务时，会检查并同步既有上游 checkout 与 MCP 安装。`disable-model-invocation: true` 确保普通学术讨论、DOI 文本或相邻任务不会自动启动本 Skill。
 
 主要交互边界：
 
@@ -43,6 +44,7 @@ Skill 会按需加载三个工作流之一：
 scansci/
 ├── SKILL.md                 # 手动调用边界、运行契约与最小分派
 ├── workflows/
+│   ├── maintenance.md       # 裸调用时的上游与 MCP 维护
 │   ├── search.md            # 主题/作者检索与下载接力
 │   ├── download.md          # 标识符、文献列表与共享下载契约
 │   └── recovery.md          # 机构访问与针对性恢复
